@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elektryk – symbole, kalkulatory, tabele</title>
+  <meta name="description" content="Podręczna strona dla elektryka: symbole elektryczne z opisami, kalkulatory (prawo Ohma, moc, spadek napięcia, dobór zabezpieczeń) i tabele pomocnicze.">
+<style>
+:root {
+  --bg: #f7f8fa;
+  --bg-alt: #eef1f5;
+  --card: #ffffff;
+  --text: #1c2430;
+  --muted: #5f6b7a;
+  --border: #dde2ea;
+  --accent: #d9a400;
+  --accent-ink: #1c2430;
+  --link: #1f5fd1;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(20, 30, 50, .05), 0 4px 14px rgba(20, 30, 50, .05);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f141b;
+  --bg-alt: #141b24;
+  --card: #1a222d;
+  --text: #e6ebf2;
+  --muted: #98a4b4;
+  --border: #2a3441;
+  --accent: #f2c230;
+  --accent-ink: #14181f;
+  --link: #7fb0ff;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body {
+  margin: 0;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 .5rem; }
+h2 { font-size: 1.7rem; }
+h3 { font-size: 1.1rem; }
+a { color: var(--link); }
+
+/* ---------- Header ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner { display: flex; align-items: center; gap: 16px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); text-decoration: none; }
+.brand svg { color: var(--accent); }
+.nav { display: flex; gap: 4px; margin-left: auto; }
+.nav a { padding: 6px 12px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: .95rem; }
+.nav a:hover { background: var(--bg-alt); }
+
+.icon-btn {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
+  display: inline-grid; place-items: center; font-size: 14px;
+}
+.icon-btn:hover { background: var(--bg-alt); }
+
+/* ---------- Hero ---------- */
+.hero { padding: 64px 0 40px; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.02em; }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 640px; margin: 0 0 24px; }
+.hero-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-block; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  padding: 9px 18px; border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.05); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn-ghost:hover { background: var(--bg-alt); filter: none; }
+
+/* ---------- Sections ---------- */
+.section { padding: 48px 0; }
+.section.alt { background: var(--bg-alt); }
+
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow);
+}
+
+/* ---------- Symbols ---------- */
+.toolbar { display: grid; gap: 14px; margin: 20px 0 24px; }
+#search {
+  width: 100%; max-width: 420px; padding: 10px 14px; font: inherit; color: var(--text);
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+}
+#search:focus, input:focus, select:focus, .btn:focus-visible, .chip:focus-visible, .sym:focus-visible {
+  outline: 2px solid var(--link); outline-offset: 2px;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid var(--border); background: var(--card); color: var(--text);
+  padding: 6px 14px; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer;
+}
+.chip:hover { background: var(--bg-alt); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.sym {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 10px 14px; cursor: pointer; font: inherit; color: var(--text);
+  transition: transform .12s, border-color .12s;
+}
+.sym:hover { transform: translateY(-2px); border-color: var(--accent); }
+.sym svg { width: 100%; max-width: 110px; height: auto; }
+.sym .nm { font-size: .9rem; font-weight: 600; line-height: 1.25; }
+
+/* ---------- Dialog ---------- */
+dialog {
+  width: min(520px, calc(100% - 32px)); border: 1px solid var(--border); border-radius: 16px;
+  background: var(--card); color: var(--text); padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.3);
+}
+dialog::backdrop { background: rgba(10, 15, 22, .55); }
+.dlg-close { position: absolute; top: 12px; right: 12px; margin: 0; }
+.dlg-symbol { display: grid; place-items: center; background: var(--bg-alt); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+.dlg-symbol svg { width: 200px; max-width: 100%; height: auto; }
+.tag { display: inline-block; margin: 0 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+dialog h3 { font-size: 1.35rem; }
+dialog h4 { margin-top: 14px; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+dialog p { margin: 0; }
+
+/* ---------- Calculators ---------- */
+.calc-grid, .tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; margin-top: 20px; }
+.calc .hint, .card .hint { color: var(--muted); font-size: .88rem; margin: 0 0 12px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fields .full { grid-column: 1 / -1; }
+label { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+input, select {
+  width: 100%; padding: 9px 10px; font: inherit; font-size: .98rem; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+}
+.actions { display: flex; gap: 8px; margin: 14px 0 0; }
+.result { margin: 14px 0 0; padding: 0; font-weight: 600; line-height: 1.6; }
+.result:empty { display: none; }
+.result.err { color: #c0392b; font-weight: 500; }
+:root[data-theme="dark"] .result.err { color: #ff8a7a; }
+.result .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.result .row:last-child { border-bottom: 0; }
+.result .row span:first-child { font-weight: 400; color: var(--muted); }
+.result .warn { color: #b26a00; font-weight: 500; font-size: .9rem; margin-top: 6px; }
+:root[data-theme="dark"] .result .warn { color: #ffb74d; }
+.formula { margin: 12px 0 0; font-size: .82rem; color: var(--muted); }
+
+.resistor { display: flex; align-items: center; justify-content: center; margin-top: 14px; }
+.resistor .lead-wire { width: 34px; height: 3px; background: var(--muted); }
+.resistor .body {
+  display: flex; align-items: stretch; gap: 8px; padding: 0 16px; height: 36px; min-width: 150px;
+  background: #d8c39a; border-radius: 12px; justify-content: center;
+}
+.resistor .band { width: 9px; border-radius: 1px; }
+
+/* ---------- Tables ---------- */
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; border: 1px solid rgba(128,128,128,.5); }
+.dot-pe { background: linear-gradient(90deg, #f2d11b 50%, #2f9e44 50%); }
+
+.formulas { list-style: none; margin: 0; padding: 0; }
+.formulas li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .92rem; }
+.formulas li:last-child { border-bottom: 0; }
+.formulas li span { color: var(--muted); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+
+/* ---------- Footer ---------- */
+.footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: .85rem; }
+.footer p { margin: 0; max-width: 760px; }
+
+@media (max-width: 560px) {
+  .nav a { padding: 6px 8px; font-size: .9rem; }
+  .calc-grid, .tables { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top" aria-label="Elektryk – strona główna">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      <span>Elektryk</span>
+    </a>
+    <nav class="nav" aria-label="Nawigacja">
+      <a href="#symbole">Symbole</a>
+      <a href="#kalkulatory">Kalkulatory</a>
+      <a href="#tabele">Tabele</a>
+    </nav>
+    <button id="themeToggle" class="icon-btn" type="button" aria-label="Przełącz motyw jasny/ciemny" title="Motyw">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>Podręcznik elektryka</h1>
+      <p class="lead">Symbole elektryczne z opisami, szybkie kalkulatory i tabele, które przydają się na co dzień przy projektowaniu i montażu instalacji.</p>
+      <div class="hero-links">
+        <a class="btn" href="#symbole">Symbole</a>
+        <a class="btn btn-ghost" href="#kalkulatory">Kalkulatory</a>
+        <a class="btn btn-ghost" href="#tabele">Tabele</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SYMBOLE ===================== -->
+  <section id="symbole" class="section">
+    <div class="wrap">
+      <h2>Symbole elektryczne</h2>
+      <p class="muted">Kliknij symbol, aby zobaczyć opis i zastosowanie.</p>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Szukaj symbolu, np. stycznik…" aria-label="Szukaj symbolu" autocomplete="off">
+        <div id="chips" class="chips" role="group" aria-label="Kategorie"></div>
+      </div>
+
+      <div id="symbolGrid" class="grid" aria-live="polite"></div>
+      <p id="noResults" class="muted center" hidden>Brak wyników. Spróbuj innej frazy.</p>
+    </div>
+  </section>
+
+  <!-- ===================== KALKULATORY ===================== -->
+  <section id="kalkulatory" class="section alt">
+    <div class="wrap">
+      <h2>Kalkulatory</h2>
+      <p class="muted">Wpisz wartości i kliknij „Oblicz”. Dozwolony jest przecinek lub kropka.</p>
+
+      <div class="calc-grid">
+
+        <!-- Prawo Ohma -->
+        <article class="card calc" id="calc-ohm">
+          <h3>Prawo Ohma i moc</h3>
+          <p class="hint">Wpisz dowolne dwie wartości, resztę policzymy.</p>
+          <div class="fields">
+            <label>Napięcie U [V]<input data-k="U" inputmode="decimal"></label>
+            <label>Prąd I [A]<input data-k="I" inputmode="decimal"></label>
+            <label>Rezystancja R [Ω]<input data-k="R" inputmode="decimal"></label>
+            <label>Moc P [W]<input data-k="P" inputmode="decimal"></label>
+          </div>
+          <div class="actions"><button class="btn" data-act="calc">Oblicz</button><button class="btn btn-ghost" data-act="clear">Wyczyść</button></div>
+          <p class="result" data-out></p>
+          <p class="formula">U = I·R &nbsp; P = U·I &nbsp; P = I²·R = U²/R</p>
+        </article>
+
+        <!-- Moc / prąd -->
+        <article class="card calc" id="calc-power">
+          <h3>Moc i prąd (1- i 3-fazowo)</h3>
+          <div class="fields">
+            <label>Układ
+              <select data-k="ph">
+                <option value="1">1-fazowy (230 V)</option>
+                <option value="3">3-fazowy (400 V)</option>
+              </select>
+            </label>
+            <label>Napięcie U [V]<input data-k="U" value="230" inputmode="decimal"></label>
+            <label>cos φ<input data-k="cos" value="1" inputmode="decimal"></label>
+            <label>Obliczam
+              <select data-k="mode">
+                <option value="P">moc z prądu</option>
+                <option value="I">prąd z mocy</option>
+              </select>
+            </label>
+            <label class="full"><span data-label>Prąd I [A]</span><input data-k="val" inputmode="decimal"></label>
+          </div>
+          <div class="actions"><button class="btn" data-act="calc">Oblicz</button></div>
+          <p class="result" data-out></p>
+          <p class="formula">1f: P = U·I·cosφ &nbsp; 3f: P = √3·U·I·cosφ<br>U to napięcie międzyfazowe (400 V) w układzie 3-fazowym.</p>
+        </article>
+
+        <!-- Spadek napięcia -->
+        <article class="card calc" id="calc-drop">
+          <h3>Spadek napięcia na przewodzie</h3>
+          <div class="fields">
+            <label>Układ
+              <select data-k="ph">
+                <option value="1">1-fazowy (230 V)</option>
+                <option value="3">3-fazowy (400 V)</option>
+              </select>
+            </label>
+            <label>Materiał żyły
+              <select data-k="mat">
+                <option value="56">Miedź (γ = 56)</option>
+                <option value="34">Aluminium (γ = 34)</option>
+              </select>
+            </label>
+            <label>Prąd I [A]<input data-k="I" inputmode="decimal"></label>
+            <label>Długość L [m] (w jedną stronę)<input data-k="L" inputmode="decimal"></label>
+            <label>Przekrój S [mm²]
+              <select data-k="S">
+                <option>1.5</option><option selected>2.5</option><option>4</option><option>6</option><option>10</option><option>16</option><option>25</option><option>35</option><option>50</option><option>70</option><option>95</option>
+              </select>
+            </label>
+            <label>cos φ<input data-k="cos" value="1" inputmode="decimal"></label>
+          </div>
+          <div class="actions"><button class="btn" data-act="calc">Oblicz</button></div>
+          <p class="result" data-out></p>
+          <p class="formula">1f: ΔU = 2·I·L·cosφ / (γ·S) &nbsp; 3f: ΔU = √3·I·L·cosφ / (γ·S)<br>Obliczenie uproszczone (pomija reaktancję przewodu).</p>
+        </article>
+
+        <!-- Dobór zabezpieczenia -->
+        <article class="card calc" id="calc-select">
+          <h3>Dobór zabezpieczenia i przekroju</h3>
+          <div class="fields">
+            <label>Układ
+              <select data-k="ph">
+                <option value="1">1-fazowy (230 V)</option>
+                <option value="3">3-fazowy (400 V)</option>
+              </select>
+            </label>
+            <label>Moc odbiornika P [W]<input data-k="P" inputmode="decimal"></label>
+            <label>cos φ<input data-k="cos" value="1" inputmode="decimal"></label>
+            <label>Sposób ułożenia
+              <select data-k="meth">
+                <option value="B1">B1 – rura w ścianie</option>
+                <option value="C" selected>C – kabel na ścianie / w tynku</option>
+              </select>
+            </label>
+          </div>
+          <div class="actions"><button class="btn" data-act="calc">Dobierz</button></div>
+          <p class="result" data-out></p>
+          <p class="formula">Przewody miedziane, izolacja PVC, 30 °C. Wynik orientacyjny, zawsze sprawdź spadek napięcia i warunki z normy PN-HD 60364.</p>
+        </article>
+
+        <!-- Rezystory -->
+        <article class="card calc" id="calc-res">
+          <h3>Połączenie rezystorów</h3>
+          <div class="fields">
+            <label class="full">Wartości [Ω], oddzielone przecinkami lub spacjami (ułamki z kropką)
+              <input data-k="list" placeholder="np. 100, 220, 470" inputmode="decimal">
+            </label>
+          </div>
+          <div class="actions"><button class="btn" data-act="calc">Oblicz</button></div>
+          <p class="result" data-out></p>
+          <p class="formula">Szeregowo: R = R₁ + R₂ + … &nbsp; Równolegle: 1/R = 1/R₁ + 1/R₂ + …</p>
+        </article>
+
+        <!-- Kod kolorów -->
+        <article class="card calc" id="calc-color">
+          <h3>Kod kolorów rezystora</h3>
+          <div class="fields">
+            <label>Liczba pasków
+              <select data-k="bands"><option value="4">4 paski</option><option value="5">5 pasków</option></select>
+            </label>
+            <label>Pasek 1<select data-k="d1"></select></label>
+            <label>Pasek 2<select data-k="d2"></select></label>
+            <label data-d3>Pasek 3<select data-k="d3"></select></label>
+            <label>Mnożnik<select data-k="mul"></select></label>
+            <label>Tolerancja<select data-k="tol"></select></label>
+          </div>
+          <div class="resistor" aria-hidden="true"><span class="lead-wire"></span><span class="body" data-body></span><span class="lead-wire"></span></div>
+          <p class="result" data-out></p>
+        </article>
+
+        <!-- Energia i koszt -->
+        <article class="card calc" id="calc-energy">
+          <h3>Zużycie energii i koszt</h3>
+          <div class="fields">
+            <label>Moc odbiornika [W]<input data-k="P" inputmode="decimal"></label>
+            <label>Czas pracy [h/dzień]<input data-k="h" inputmode="decimal"></label>
+            <label>Liczba dni<input data-k="d" value="30" inputmode="decimal"></label>
+            <label>Cena [zł/kWh]<input data-k="c" value="1.00" inputmode="decimal"></label>
+          </div>
+          <div class="actions"><button class="btn" data-act="calc">Oblicz</button></div>
+          <p class="result" data-out></p>
+          <p class="formula">E [kWh] = P [kW] · czas [h] &nbsp; Koszt = E · cena</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TABELE ===================== -->
+  <section id="tabele" class="section">
+    <div class="wrap">
+      <h2>Tabele i ściągi</h2>
+
+      <div class="tables">
+
+        <article class="card">
+          <h3>Barwy przewodów</h3>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Funkcja</th><th>Oznaczenie</th><th>Kolor</th></tr></thead>
+            <tbody>
+              <tr><td>Fazowy L1</td><td>L1</td><td><span class="dot" style="background:#7a4b2a"></span>brązowy</td></tr>
+              <tr><td>Fazowy L2</td><td>L2</td><td><span class="dot" style="background:#111"></span>czarny</td></tr>
+              <tr><td>Fazowy L3</td><td>L3</td><td><span class="dot" style="background:#888"></span>szary</td></tr>
+              <tr><td>Neutralny</td><td>N</td><td><span class="dot" style="background:#2d6cdf"></span>niebieski</td></tr>
+              <tr><td>Ochronny</td><td>PE</td><td><span class="dot dot-pe"></span>żółto-zielony</td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+        <article class="card">
+          <h3>Obciążalność długotrwała przewodów Cu [A]</h3>
+          <p class="hint">Izolacja PVC, 30 °C, wartości orientacyjne wg PN-HD 60364-5-52.</p>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Przekrój</th><th>B1, 2 żyły</th><th>C, 2 żyły</th><th>B1, 3 żyły</th><th>C, 3 żyły</th></tr></thead>
+            <tbody>
+              <tr><td>1,5 mm²</td><td>17,5</td><td>19,5</td><td>15,5</td><td>17,5</td></tr>
+              <tr><td>2,5 mm²</td><td>24</td><td>27</td><td>21</td><td>24</td></tr>
+              <tr><td>4 mm²</td><td>32</td><td>36</td><td>28</td><td>32</td></tr>
+              <tr><td>6 mm²</td><td>41</td><td>46</td><td>36</td><td>41</td></tr>
+              <tr><td>10 mm²</td><td>57</td><td>63</td><td>50</td><td>57</td></tr>
+              <tr><td>16 mm²</td><td>76</td><td>85</td><td>68</td><td>76</td></tr>
+              <tr><td>25 mm²</td><td>101</td><td>112</td><td>89</td><td>101</td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+        <article class="card">
+          <h3>Typowe obwody w domu</h3>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Obwód</th><th>Przewód</th><th>Zabezpieczenie</th></tr></thead>
+            <tbody>
+              <tr><td>Oświetlenie</td><td>3×1,5 mm²</td><td>B10</td></tr>
+              <tr><td>Gniazda ogólne</td><td>3×2,5 mm²</td><td>B16</td></tr>
+              <tr><td>Pralka, zmywarka (osobny obwód)</td><td>3×2,5 mm²</td><td>B16 + RCD</td></tr>
+              <tr><td>Płyta indukcyjna 3-fazowa</td><td>5×2,5 lub 5×4 mm²</td><td>3×B16 / B20</td></tr>
+              <tr><td>Piec / kocioł elektryczny</td><td>wg mocy, zwykle 5×4–10 mm²</td><td>dobór indywidualny</td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint">Wartości praktyczne. Dla konkretnej instalacji zawsze wykonaj obliczenia.</p>
+        </article>
+
+        <article class="card">
+          <h3>Charakterystyki wyłączników nadprądowych</h3>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Typ</th><th>Zadziałanie zwarciowe</th><th>Zastosowanie</th></tr></thead>
+            <tbody>
+              <tr><td><strong>B</strong></td><td>3–5 × In</td><td>Oświetlenie, gniazda, instalacje domowe</td></tr>
+              <tr><td><strong>C</strong></td><td>5–10 × In</td><td>Odbiorniki o większym prądzie rozruchu, instalacje przemysłowe</td></tr>
+              <tr><td><strong>D</strong></td><td>10–20 × In</td><td>Silniki, transformatory, spawarki</td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+        <article class="card">
+          <h3>Wyłączniki różnicowoprądowe (RCD)</h3>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Typ</th><th>Wykrywa prądy upływu</th><th>Typowe zastosowanie</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AC</strong></td><td>sinusoidalne przemienne</td><td>Starsze instalacje, odbiorniki proste</td></tr>
+              <tr><td><strong>A</strong></td><td>przemienne i pulsujące stałe</td><td>Standard w nowych instalacjach, pralki, urządzenia z elektroniką</td></tr>
+              <tr><td><strong>F</strong></td><td>jak A + mieszane częstotliwości</td><td>Urządzenia z falownikiem jednofazowym</td></tr>
+              <tr><td><strong>B</strong></td><td>także gładkie prądy stałe</td><td>Falowniki 3-fazowe, ładowarki EV, PV</td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint">Typowy prąd różnicowy dla ochrony dodatkowej: 30 mA.</p>
+        </article>
+
+        <article class="card">
+          <h3>Stopnie ochrony IP</h3>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Cyfra</th><th>1. – ciała stałe</th><th>2. – woda</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>brak ochrony</td><td>brak ochrony</td></tr>
+              <tr><td>2</td><td>palce (&gt; 12,5 mm)</td><td>krople pod kątem do 15°</td></tr>
+              <tr><td>4</td><td>przedmioty &gt; 1 mm</td><td>bryzgi z każdej strony</td></tr>
+              <tr><td>5</td><td>pyłoszczelność częściowa</td><td>strumień wody</td></tr>
+              <tr><td>6</td><td>pyłoszczelność całkowita</td><td>silny strumień wody</td></tr>
+              <tr><td>7</td><td>–</td><td>krótkotrwałe zanurzenie</td></tr>
+              <tr><td>8</td><td>–</td><td>ciągłe zanurzenie</td></tr>
+            </tbody>
+          </table></div>
+          <p class="hint">Przykład: IP44 = ochrona przed ciałami &gt; 1 mm i bryzgami wody.</p>
+        </article>
+
+        <article class="card">
+          <h3>Podstawowe wzory</h3>
+          <ul class="formulas">
+            <li><span>Prawo Ohma</span><code>U = I · R</code></li>
+            <li><span>Moc (DC)</span><code>P = U · I</code></li>
+            <li><span>Moc czynna 1f</span><code>P = U · I · cosφ</code></li>
+            <li><span>Moc czynna 3f</span><code>P = √3 · U · I · cosφ</code></li>
+            <li><span>Moc pozorna</span><code>S = U · I</code> [VA]</li>
+            <li><span>Moc bierna</span><code>Q = √(S² − P²)</code> [var]</li>
+            <li><span>Rezystancja przewodu</span><code>R = l / (γ · S)</code></li>
+            <li><span>Energia</span><code>E = P · t</code></li>
+            <li><span>Reaktancja cewki</span><code>X<sub>L</sub> = 2π·f·L</code></li>
+            <li><span>Reaktancja kondensatora</span><code>X<sub>C</sub> = 1 / (2π·f·C)</code></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Przedrostki jednostek</h3>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Przedrostek</th><th>Symbol</th><th>Mnożnik</th></tr></thead>
+            <tbody>
+              <tr><td>mega</td><td>M</td><td>10⁶</td></tr>
+              <tr><td>kilo</td><td>k</td><td>10³</td></tr>
+              <tr><td>mili</td><td>m</td><td>10⁻³</td></tr>
+              <tr><td>mikro</td><td>µ</td><td>10⁻⁶</td></tr>
+              <tr><td>nano</td><td>n</td><td>10⁻⁹</td></tr>
+              <tr><td>piko</td><td>p</td><td>10⁻¹²</td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Strona ma charakter pomocniczy i edukacyjny. Symbole są uproszczone, a obliczenia orientacyjne. Przy projektowaniu i wykonywaniu instalacji obowiązują normy (m.in. PN-HD 60364, PN-EN 60617) oraz przepisy. Prace przy instalacjach powinna wykonywać osoba z odpowiednimi uprawnieniami.</p>
+  </div>
+</footer>
+
+<dialog id="symbolDialog" aria-labelledby="dlgTitle">
+  <form method="dialog" class="dlg-close"><button class="icon-btn" aria-label="Zamknij">✕</button></form>
+  <div class="dlg-symbol" id="dlgSymbol"></div>
+  <p class="tag" id="dlgCat"></p>
+  <h3 id="dlgTitle"></h3>
+  <h4>Co to jest</h4>
+  <p id="dlgDesc"></p>
+  <h4>Zastosowanie</h4>
+  <p id="dlgUse"></p>
+</dialog>
+
+<script>
+/* Dane symboli. Każdy symbol: nazwa, kategoria, opis, zastosowanie, zawartość SVG (viewBox 0 0 100 60). */
+
+const CATEGORIES = {
+  zabezpieczenia: "Zabezpieczenia",
+  laczeniowa: "Aparatura łączeniowa",
+  instalacyjny: "Osprzęt instalacyjny",
+  odbiorniki: "Odbiorniki",
+  elementy: "Elementy elektroniczne",
+  pomiary: "Pomiary",
+  maszyny: "Maszyny i przekształtniki",
+};
+
+const SYMBOLS = [
+  /* ---------- Zabezpieczenia ---------- */
+  {
+    name: "Iskiernik",
+    cat: "zabezpieczenia",
+    desc: "Dwie elektrody rozdzielone szczeliną powietrzną lub gazową. Przy przekroczeniu napięcia zapłonu między elektrodami przeskakuje iskra i prąd przepięciowy jest odprowadzany do ziemi.",
+    use: "Ochrona przeciwprzepięciowa (ograniczniki typu 1, instalacje odgromowe), układy zapłonowe.",
+    svg: `<line x1="50" y1="6" x2="50" y2="23"/><polygon points="46,20 54,20 50,26" fill="currentColor"/><line x1="50" y1="54" x2="50" y2="37"/><polygon points="46,40 54,40 50,34" fill="currentColor"/>`,
+  },
+  {
+    name: "Ogranicznik przepięć",
+    cat: "zabezpieczenia",
+    desc: "Element, który przy gwałtownym wzroście napięcia zaczyna przewodzić i odprowadza nadmiar energii do uziemienia. Po ustąpieniu przepięcia wraca do stanu nieprzewodzącego.",
+    use: "Rozdzielnice (SPD typ 1, 2, 3) chroniące urządzenia przed skutkami wyładowań atmosferycznych i przepięć łączeniowych.",
+    svg: `<rect x="30" y="18" width="40" height="24"/><line x1="14" y1="30" x2="46" y2="30"/><polyline points="42,26 46,30 42,34"/><line x1="70" y1="30" x2="86" y2="30"/>`,
+  },
+  {
+    name: "Warystor",
+    cat: "zabezpieczenia",
+    desc: "Rezystor nieliniowy, którego rezystancja gwałtownie maleje po przekroczeniu określonego napięcia. Działa jak szybki ogranicznik napięcia.",
+    use: "Ograniczniki przepięć, zasilacze, ochrona wejść urządzeń elektronicznych.",
+    svg: `<rect x="30" y="18" width="40" height="24"/><line x1="14" y1="30" x2="30" y2="30"/><line x1="70" y1="30" x2="86" y2="30"/><polyline points="38,48 44,48 56,12 68,12"/>`,
+  },
+  {
+    name: "Bezpiecznik topikowy",
+    cat: "zabezpieczenia",
+    desc: "Element z wkładką topikową, która przepala się po przekroczeniu dopuszczalnego prądu i przerywa obwód. Po zadziałaniu wkładkę trzeba wymienić.",
+    use: "Zabezpieczenie zwarciowe i przeciążeniowe linii, silników, transformatorów, tablic rozdzielczych.",
+    svg: `<rect x="30" y="20" width="40" height="20"/><line x1="14" y1="30" x2="86" y2="30"/>`,
+  },
+  {
+    name: "Wyłącznik z wyzwalaczami",
+    cat: "zabezpieczenia",
+    desc: "Łącznik z dwoma wyzwalaczami: termicznym (reaguje na długotrwałe przeciążenie) i elektromagnetycznym (reaguje natychmiast na zwarcie). Można go załączać ponownie po zadziałaniu.",
+    use: "Wyłączniki nadprądowe (S301, B16 itp.) w rozdzielnicach, zabezpieczenie obwodów odbiorczych.",
+    svg: `<line x1="14" y1="38" x2="36" y2="38"/><line x1="36" y1="38" x2="62" y2="22"/><line x1="62" y1="38" x2="86" y2="38"/><line x1="59" y1="35" x2="65" y2="41"/><line x1="65" y1="35" x2="59" y2="41"/><polyline points="42,34 39,28 43,26 46,32"/><polyline points="52,28 49,22 54,19"/><polyline points="51,18 54,19 53,22"/>`,
+  },
+  {
+    name: "Wyzwalacz termiczny",
+    cat: "zabezpieczenia",
+    desc: "Element zabezpieczający, który nagrzewa się przepływającym prądem. Po dłuższym przeciążeniu odkształca się (bimetal) i rozwiera styki.",
+    use: "Przekaźniki termiczne chroniące silniki przed przeciążeniem, wyłączniki nadprądowe.",
+    svg: `<line x1="50" y1="6" x2="50" y2="20"/><rect x="30" y="20" width="40" height="20"/><polyline points="50,25 56,25 56,35 50,35"/><line x1="50" y1="40" x2="50" y2="54"/>`,
+  },
+
+  /* ---------- Aparatura łączeniowa ---------- */
+  {
+    name: "Stycznik",
+    cat: "laczeniowa",
+    desc: "Łącznik sterowany elektromagnetycznie, przeznaczony do częstego załączania i wyłączania prądów roboczych. Nie zabezpiecza przed zwarciem.",
+    use: "Sterowanie silnikami, oświetleniem, grzałkami, układy automatyki i rozruchu.",
+    svg: `<line x1="14" y1="36" x2="36" y2="36"/><line x1="36" y1="36" x2="62" y2="20"/><line x1="62" y1="36" x2="86" y2="36"/><path d="M 62,36 C 62,31 68,31 68,36"/>`,
+  },
+  {
+    name: "Wyłącznik",
+    cat: "laczeniowa",
+    desc: "Łącznik zdolny do załączania, przewodzenia i wyłączania prądów roboczych oraz prądów zwarciowych.",
+    use: "Główne zabezpieczenie linii zasilających, rozdzielnice, stacje transformatorowe.",
+    svg: `<line x1="14" y1="36" x2="36" y2="36"/><line x1="36" y1="36" x2="62" y2="20"/><line x1="62" y1="36" x2="86" y2="36"/><line x1="59" y1="33" x2="65" y2="39"/><line x1="65" y1="33" x2="59" y2="39"/>`,
+  },
+  {
+    name: "Odłącznik",
+    cat: "laczeniowa",
+    desc: "Łącznik, który w stanie otwartym zapewnia widoczną przerwę izolacyjną. Przeznaczony do łączenia bez obciążenia, nie wolno nim wyłączać prądu roboczego.",
+    use: "Bezpieczne odizolowanie fragmentu instalacji na czas prac konserwacyjnych.",
+    svg: `<line x1="14" y1="36" x2="36" y2="36"/><line x1="36" y1="36" x2="62" y2="20"/><line x1="62" y1="36" x2="86" y2="36"/><line x1="62" y1="31" x2="62" y2="41"/>`,
+  },
+  {
+    name: "Rozłącznik",
+    cat: "laczeniowa",
+    desc: "Łącznik zdolny do załączania i wyłączania prądów roboczych (także przeciążeniowych), ale nie prądów zwarciowych. Zapewnia przerwę izolacyjną.",
+    use: "Rozłączniki główne tablic, rozłączniki izolacyjne w instalacjach mieszkaniowych i przemysłowych.",
+    svg: `<line x1="14" y1="36" x2="36" y2="36"/><line x1="36" y1="36" x2="62" y2="20"/><line x1="62" y1="36" x2="86" y2="36"/><line x1="62" y1="31" x2="62" y2="41"/><circle cx="62" cy="36" r="2.5"/>`,
+  },
+  {
+    name: "Rozłącznik bezpiecznikowy",
+    cat: "laczeniowa",
+    desc: "Połączenie rozłącznika z bezpiecznikiem topikowym w jednym urządzeniu. Wkładkę wymienia się bezpiecznie po wyłączeniu.",
+    use: "Zabezpieczenie i rozłączanie linii w rozdzielnicach, złącza kablowe, listwy bezpiecznikowe.",
+    svg: `<line x1="14" y1="36" x2="36" y2="36"/><line x1="36" y1="36" x2="62" y2="20"/><rect x="43" y="23" width="14" height="7" transform="rotate(-31.6 50 26.5)"/><line x1="62" y1="36" x2="86" y2="36"/><line x1="62" y1="31" x2="62" y2="41"/><circle cx="62" cy="36" r="2.5"/>`,
+  },
+  {
+    name: "Zestyk zwierny (NO)",
+    cat: "laczeniowa",
+    desc: "Styk otwarty w stanie spoczynkowym. Zamyka obwód dopiero po zadziałaniu (np. po zasileniu cewki lub wciśnięciu przycisku).",
+    use: "Styki główne i pomocnicze styczników i przekaźników, przyciski „START”.",
+    svg: `<line x1="50" y1="6" x2="50" y2="22"/><line x1="42" y1="22" x2="50" y2="38"/><line x1="50" y1="38" x2="50" y2="54"/>`,
+  },
+  {
+    name: "Zestyk rozwierny (NC)",
+    cat: "laczeniowa",
+    desc: "Styk zamknięty w stanie spoczynkowym. Rozwiera obwód po zadziałaniu urządzenia.",
+    use: "Przyciski „STOP”, styki pomocnicze przekaźników, blokady i układy bezpieczeństwa.",
+    svg: `<line x1="50" y1="6" x2="50" y2="22"/><line x1="50" y1="22" x2="58" y2="22"/><line x1="57" y1="20" x2="50" y2="38"/><line x1="50" y1="38" x2="50" y2="54"/>`,
+  },
+  {
+    name: "Cewka przekaźnika",
+    cat: "laczeniowa",
+    desc: "Elektromagnes, który po przepływie prądu steruje zestykami przekaźnika lub stycznika.",
+    use: "Układy sterowania i automatyki, sterowanie odbiornikami dużej mocy małym prądem.",
+    svg: `<line x1="50" y1="6" x2="50" y2="20"/><rect x="30" y="20" width="40" height="20"/><line x1="50" y1="40" x2="50" y2="54"/>`,
+  },
+
+  /* ---------- Osprzęt instalacyjny ---------- */
+  {
+    name: "Gniazdo 1-fazowe z uziemieniem",
+    cat: "instalacyjny",
+    desc: "Gniazdo wtyczkowe z zestykiem ochronnym PE. Zasila odbiorniki jednofazowe 230 V.",
+    use: "Standardowe gniazda w pomieszczeniach mieszkalnych i biurowych (obwody zwykle B16, kabel 3×2,5 mm²).",
+    svg: `<line x1="50" y1="12" x2="50" y2="32"/><line x1="38" y1="32" x2="62" y2="32"/><path d="M 38,48 A 12,12 0 0 1 62,48"/>`,
+  },
+  {
+    name: "Łącznik jednobiegunowy",
+    cat: "instalacyjny",
+    desc: "Zwykły włącznik światła. Przerywa jeden przewód (fazowy) i włącza lub wyłącza jeden obwód.",
+    use: "Sterowanie pojedynczym punktem oświetleniowym.",
+    svg: `<circle cx="44" cy="38" r="8"/><polyline points="49,32 62,16 68,20"/>`,
+  },
+  {
+    name: "Łącznik dwubiegunowy",
+    cat: "instalacyjny",
+    desc: "Przerywa jednocześnie dwa przewody (fazowy i neutralny).",
+    use: "Miejsca wilgotne, pomieszczenia, gdzie wymagane jest pełne odcięcie, np. pod grzejniki, wentylatory łazienkowe.",
+    svg: `<circle cx="44" cy="38" r="8"/><polyline points="49,32 62,16 68,20"/><line x1="58" y1="21" x2="64" y2="25"/>`,
+  },
+  {
+    name: "Łącznik świecznikowy",
+    cat: "instalacyjny",
+    desc: "Włącznik z dwoma klawiszami, który niezależnie steruje dwoma obwodami lub grupami żarówek (np. w żyrandolu).",
+    use: "Oświetlenie wielopunktowe, żyrandole z możliwością włączania części źródeł światła.",
+    svg: `<circle cx="50" cy="38" r="8"/><polyline points="45,32 32,16 26,20"/><polyline points="55,32 68,16 74,20"/>`,
+  },
+  {
+    name: "Łącznik schodowy",
+    cat: "instalacyjny",
+    desc: "Przełącznik umożliwiający sterowanie jednym źródłem światła z dwóch miejsc.",
+    use: "Korytarze, schody, długie pomieszczenia, gdzie światło obsługuje się z obu końców.",
+    svg: `<circle cx="50" cy="30" r="8"/><polyline points="55,24 66,10 72,14"/><polyline points="45,36 34,50 28,46"/>`,
+  },
+  {
+    name: "Łącznik krzyżowy",
+    cat: "instalacyjny",
+    desc: "Przełącznik czterozaciskowy wpinany między dwa łączniki schodowe. Pozwala sterować światłem z trzech lub więcej miejsc.",
+    use: "Długie korytarze, schody z wieloma wejściami, duże hole.",
+    svg: `<circle cx="50" cy="30" r="8"/><polyline points="45,24 34,10 28,14"/><polyline points="55,24 66,10 72,14"/><polyline points="45,36 34,50 28,46"/><polyline points="55,36 66,50 72,46"/>`,
+  },
+  {
+    name: "Ściemniacz",
+    cat: "instalacyjny",
+    desc: "Łącznik z regulacją mocy, który pozwala płynnie zmieniać jasność oświetlenia.",
+    use: "Salony, sypialnie, oświetlenie nastrojowe. Dobierz do rodzaju źródła (żarówki, LED ściemnialne).",
+    svg: `<circle cx="44" cy="38" r="8"/><line x1="49" y1="32" x2="62" y2="16"/><polygon points="62,16 69,13 69,21 60,19"/>`,
+  },
+  {
+    name: "Przycisk",
+    cat: "instalacyjny",
+    desc: "Łącznik zwierny z samoczynnym powrotem, który działa tylko podczas naciskania.",
+    use: "Dzwonki, sterowanie stycznikami i przekaźnikami, układy START/STOP, oświetlenie z przekaźnikiem impulsowym.",
+    svg: `<circle cx="50" cy="30" r="14"/><circle cx="50" cy="30" r="6"/>`,
+  },
+
+  /* ---------- Odbiorniki ---------- */
+  {
+    name: "Lampa",
+    cat: "odbiorniki",
+    desc: "Źródło światła: żarówka, świetlówka, oprawa LED. Na schematach często oznacza też lampkę sygnalizacyjną.",
+    use: "Oświetlenie ogólne, sygnalizacja stanu pracy urządzeń na rozdzielnicach.",
+    svg: `<circle cx="50" cy="30" r="14"/><line x1="40.1" y1="20.1" x2="59.9" y2="39.9"/><line x1="59.9" y1="20.1" x2="40.1" y2="39.9"/>`,
+  },
+  {
+    name: "Wentylator",
+    cat: "odbiorniki",
+    desc: "Odbiornik z silnikiem i wirnikiem, który wymusza przepływ powietrza.",
+    use: "Wentylacja łazienek, kuchni, pomieszczeń technicznych, chłodzenie urządzeń.",
+    svg: `<line x1="16" y1="30" x2="36" y2="30"/><rect x="36" y="18" width="28" height="24"/><path d="M 50,30 C 42,24 42,36 50,30 C 58,24 58,36 50,30 Z"/>`,
+  },
+  {
+    name: "Grzejnik elektryczny",
+    cat: "odbiorniki",
+    desc: "Odbiornik zamieniający energię elektryczną na ciepło. Sprawność bliska 100%, ale koszty eksploatacji wysokie.",
+    use: "Ogrzewanie punktowe, grzejniki łazienkowe, bojlery, ogrzewanie podłogowe (obwód zwykle 2,5 mm² / B16).",
+    svg: `<rect x="24" y="16" width="52" height="28"/><line x1="32.6" y1="16" x2="32.6" y2="44"/><line x1="41.3" y1="16" x2="41.3" y2="44"/><line x1="50" y1="16" x2="50" y2="44"/><line x1="58.6" y1="16" x2="58.6" y2="44"/><line x1="67.3" y1="16" x2="67.3" y2="44"/>`,
+  },
+  {
+    name: "Kuchenka elektryczna",
+    cat: "odbiorniki",
+    desc: "Płyta grzewcza lub kuchnia elektryczna z polami grzejnymi.",
+    use: "Kuchnie domowe. Często wymaga osobnego obwodu 3-fazowego (np. 5×2,5 mm² lub 5×4 mm², zabezpieczenie B16/B20).",
+    svg: `<rect x="32" y="12" width="36" height="36"/><circle cx="50" cy="22" r="3.5"/><circle cx="42" cy="38" r="3.5"/><circle cx="58" cy="38" r="3.5"/>`,
+  },
+  {
+    name: "Pralka",
+    cat: "odbiorniki",
+    desc: "Odbiornik z silnikiem, grzałką i elektroniką sterującą. Pobiera moc głównie podczas podgrzewania wody.",
+    use: "Przyłącze w łazience lub kuchni. Zalecany osobny obwód i ochrona różnicowoprądowa.",
+    svg: `<rect x="32" y="12" width="36" height="36"/><circle cx="50" cy="30" r="11"/><circle cx="50" cy="30" r="2"/>`,
+  },
+  {
+    name: "Zmywarka",
+    cat: "odbiorniki",
+    desc: "Odbiornik z pompą, grzałką i sterownikiem. Wymaga zasilania i przyłącza wodnego.",
+    use: "Kuchnie. Zalecany osobny obwód z wyłącznikiem różnicowoprądowym.",
+    svg: `<rect x="32" y="12" width="36" height="36"/><circle cx="50" cy="30" r="11"/><circle cx="50" cy="30" r="2"/><line x1="32" y1="12" x2="42.2" y2="22.2"/><line x1="68" y1="12" x2="57.8" y2="22.2"/><line x1="32" y1="48" x2="42.2" y2="37.8"/><line x1="68" y1="48" x2="57.8" y2="37.8"/>`,
+  },
+  {
+    name: "Chłodziarka",
+    cat: "odbiorniki",
+    desc: "Lodówka lub zamrażarka. Odbiornik pracujący cyklicznie, z kompresorem uruchamianym termostatem.",
+    use: "Kuchnie, zaplecza. Przy rozruchu kompresora pobiera chwilowo większy prąd.",
+    svg: `<rect x="32" y="12" width="36" height="36"/><circle cx="40" cy="30" r="2.5"/><circle cx="50" cy="30" r="2.5"/><circle cx="60" cy="30" r="2.5"/>`,
+  },
+
+  /* ---------- Elementy elektroniczne ---------- */
+  {
+    name: "Rezystor",
+    cat: "elementy",
+    desc: "Element o określonej rezystancji, który ogranicza prąd i dzieli napięcie. Rezystancję mierzymy w omach (Ω).",
+    use: "Ograniczanie prądu diod LED, dzielniki napięcia, polaryzacja układów, obciążenia.",
+    svg: `<line x1="14" y1="30" x2="30" y2="30"/><rect x="30" y="22" width="40" height="16"/><line x1="70" y1="30" x2="86" y2="30"/>`,
+  },
+  {
+    name: "Kondensator",
+    cat: "elementy",
+    desc: "Element magazynujący energię w polu elektrycznym. Pojemność mierzymy w faradach (F). Blokuje prąd stały i przepuszcza przemienny.",
+    use: "Filtry zasilaczy, kompensacja mocy biernej, rozruch silników jednofazowych, układy czasowe.",
+    svg: `<line x1="14" y1="30" x2="45" y2="30"/><line x1="45" y1="16" x2="45" y2="44"/><line x1="55" y1="16" x2="55" y2="44"/><line x1="55" y1="30" x2="86" y2="30"/>`,
+  },
+  {
+    name: "Cewka / dławik",
+    cat: "elementy",
+    desc: "Zwój przewodu magazynujący energię w polu magnetycznym. Indukcyjność mierzymy w henrach (H). Przeciwdziała zmianom prądu.",
+    use: "Filtry, dławiki, zasilacze impulsowe, przekaźniki, układy rezonansowe.",
+    svg: `<path d="M 14,30 L 26,30 A 6,6 0 0 1 38,30 A 6,6 0 0 1 50,30 A 6,6 0 0 1 62,30 A 6,6 0 0 1 74,30 L 86,30"/>`,
+  },
+
+  /* ---------- Pomiary ---------- */
+  {
+    name: "Amperomierz",
+    cat: "pomiary",
+    desc: "Przyrząd do pomiaru natężenia prądu (A). Włącza się szeregowo w obwód i powinien mieć jak najmniejszą rezystancję wewnętrzną.",
+    use: "Pomiar prądu w obwodach, tablice rozdzielcze. Przy większych prądach współpracuje z przekładnikiem.",
+    svg: `<circle cx="50" cy="30" r="16"/><text x="50" y="36" fill="currentColor" stroke="none" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">A</text>`,
+  },
+  {
+    name: "Woltomierz",
+    cat: "pomiary",
+    desc: "Przyrząd do pomiaru napięcia (V). Włącza się równolegle do mierzonego elementu i powinien mieć bardzo dużą rezystancję wewnętrzną.",
+    use: "Kontrola napięcia zasilania, diagnostyka instalacji.",
+    svg: `<circle cx="50" cy="30" r="16"/><text x="50" y="36" fill="currentColor" stroke="none" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">V</text>`,
+  },
+  {
+    name: "Watomierz",
+    cat: "pomiary",
+    desc: "Przyrząd mierzący moc czynną (W). Ma cewkę prądową włączaną szeregowo i napięciową włączaną równolegle.",
+    use: "Pomiary poboru mocy urządzeń, badania układów, bilans mocy.",
+    svg: `<circle cx="50" cy="30" r="16"/><text x="50" y="36" fill="currentColor" stroke="none" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle">W</text>`,
+  },
+  {
+    name: "Licznik energii (czynnej)",
+    cat: "pomiary",
+    desc: "Rejestruje zużytą energię elektryczną w kilowatogodzinach (kWh). Podstawa rozliczeń z dostawcą energii.",
+    use: "Układy pomiarowo-rozliczeniowe w domach, mieszkaniach i zakładach, podliczniki.",
+    svg: `<rect x="30" y="10" width="40" height="40"/><line x1="30" y1="20" x2="70" y2="20"/><text x="50" y="39" fill="currentColor" stroke="none" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle">Wh</text>`,
+  },
+  {
+    name: "Przekładnik prądowy",
+    cat: "pomiary",
+    desc: "Transformator pomiarowy zamieniający duży prąd po stronie pierwotnej na mały, bezpieczny prąd wtórny (np. 5 A lub 1 A). Strony wtórnej nigdy nie wolno rozwierać.",
+    use: "Pomiary i zabezpieczenia w sieciach o dużych prądach, układy liczników półpośrednich.",
+    svg: `<line x1="42" y1="8" x2="42" y2="52"/><circle cx="42" cy="30" r="12"/><line x1="54" y1="30" x2="76" y2="30"/><line x1="62" y1="25" x2="58" y2="35"/><line x1="68" y1="25" x2="64" y2="35"/>`,
+  },
+
+  /* ---------- Maszyny i przekształtniki ---------- */
+  {
+    name: "Silnik indukcyjny klatkowy",
+    cat: "maszyny",
+    desc: "Trójfazowy silnik asynchroniczny z wirnikiem klatkowym. Prosty, trwały, najpopularniejszy silnik napędowy w przemyśle.",
+    use: "Pompy, wentylatory, sprężarki, przenośniki. Sterowany stycznikami lub falownikiem.",
+    svg: `<line x1="40" y1="8" x2="40" y2="21"/><line x1="50" y1="8" x2="50" y2="18"/><line x1="60" y1="8" x2="60" y2="21"/><circle cx="50" cy="36" r="18"/><text x="50" y="33" fill="currentColor" stroke="none" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">M</text><text x="50" y="45" fill="currentColor" stroke="none" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle">3~</text>`,
+  },
+  {
+    name: "Transformator dwuuzwojeniowy",
+    cat: "maszyny",
+    desc: "Urządzenie zmieniające poziom napięcia przemiennego dzięki sprzężeniu magnetycznemu dwóch uzwojeń. Zapewnia też separację galwaniczną.",
+    use: "Zasilacze, transformatory separacyjne i bezpieczeństwa, stacje transformatorowe.",
+    svg: `<line x1="50" y1="4" x2="50" y2="12"/><circle cx="50" cy="23" r="11"/><circle cx="50" cy="37" r="11"/><line x1="50" y1="48" x2="50" y2="56"/>`,
+  },
+  {
+    name: "Prostownik",
+    cat: "maszyny",
+    desc: "Przekształtnik zamieniający prąd przemienny (AC) na prąd stały (DC).",
+    use: "Zasilacze, ładowarki akumulatorów, napędy prądu stałego.",
+    svg: `<rect x="30" y="10" width="40" height="40"/><line x1="30" y1="50" x2="70" y2="10"/><path d="M 35,21 Q 38,17 41,21 T 47,21"/><line x1="53" y1="39" x2="65" y2="39"/>`,
+  },
+  {
+    name: "Falownik",
+    cat: "maszyny",
+    desc: "Przekształtnik zamieniający prąd stały (DC) na przemienny (AC) o regulowanej częstotliwości i napięciu.",
+    use: "Płynna regulacja prędkości silników, instalacje fotowoltaiczne, zasilacze awaryjne UPS.",
+    svg: `<rect x="30" y="10" width="40" height="40"/><line x1="30" y1="50" x2="70" y2="10"/><line x1="35" y1="21" x2="47" y2="21"/><path d="M 53,39 Q 56,35 59,39 T 65,39"/>`,
+  },
+];
+
+(function () {
+  "use strict";
+
+  /* ============ Pomocnicze ============ */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+
+  function num(v) {
+    if (v === undefined || v === null) return NaN;
+    const s = String(v).trim().replace(/\s/g, "").replace(",", ".");
+    if (s === "") return NaN;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function fmt(n) {
+    if (!Number.isFinite(n)) return "–";
+    const a = Math.abs(n);
+    const fd = a >= 100 ? 1 : a >= 1 ? 2 : 4;
+    return n.toLocaleString("pl-PL", { maximumFractionDigits: fd });
+  }
+
+  const raw = (n) => String(+n.toPrecision(6));
+
+  function rows(items) {
+    return items.map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
+  }
+
+  function show(out, html, isErr) {
+    out.className = "result" + (isErr ? " err" : "");
+    out.innerHTML = html;
+  }
+
+  const fields = (card) => {
+    const o = {};
+    $$("[data-k]", card).forEach((el) => (o[el.dataset.k] = el));
+    return o;
+  };
+
+  /* ============ Motyw ============ */
+  (function theme() {
+    const root = document.documentElement;
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (e) {}
+    const prefersDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = saved || (prefersDark ? "dark" : "light");
+    $("#themeToggle").addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+  })();
+
+  /* ============ Symbole ============ */
+  const svgWrap = (inner, label) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${label}">${inner}</svg>`;
+
+  (function symbols() {
+    const grid = $("#symbolGrid");
+    const chipsBox = $("#chips");
+    const search = $("#search");
+    const none = $("#noResults");
+    const dlg = $("#symbolDialog");
+    let activeCat = "all";
+
+    const counts = {};
+    SYMBOLS.forEach((s) => (counts[s.cat] = (counts[s.cat] || 0) + 1));
+
+    const chipDefs = [["all", `Wszystkie (${SYMBOLS.length})`]].concat(
+      Object.entries(CATEGORIES).map(([k, v]) => [k, `${v} (${counts[k] || 0})`])
+    );
+    chipsBox.innerHTML = chipDefs
+      .map(([k, label]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${k === "all"}">${label}</button>`)
+      .join("");
+
+    chipsBox.addEventListener("click", (e) => {
+      const b = e.target.closest(".chip");
+      if (!b) return;
+      activeCat = b.dataset.cat;
+      $$(".chip", chipsBox).forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+      render();
+    });
+    search.addEventListener("input", render);
+
+    function render() {
+      const q = norm(search.value.trim());
+      const list = SYMBOLS.map((s, i) => ({ s, i })).filter(({ s }) => {
+        if (activeCat !== "all" && s.cat !== activeCat) return false;
+        if (!q) return true;
+        return norm(s.name + " " + s.desc + " " + s.use).includes(q);
+      });
+      grid.innerHTML = list
+        .map(({ s, i }) => `<button type="button" class="sym" data-i="${i}">${svgWrap(s.svg, s.name)}<span class="nm">${s.name}</span></button>`)
+        .join("");
+      none.hidden = list.length > 0;
+    }
+
+    grid.addEventListener("click", (e) => {
+      const b = e.target.closest(".sym");
+      if (!b) return;
+      const s = SYMBOLS[+b.dataset.i];
+      $("#dlgSymbol").innerHTML = svgWrap(s.svg, s.name);
+      $("#dlgCat").textContent = CATEGORIES[s.cat];
+      $("#dlgTitle").textContent = s.name;
+      $("#dlgDesc").textContent = s.desc;
+      $("#dlgUse").textContent = s.use;
+      dlg.showModal();
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+    render();
+  })();
+
+  /* ============ Kalkulator: prawo Ohma ============ */
+  (function ohm() {
+    const card = $("#calc-ohm");
+    const f = fields(card);
+    const out = $("[data-out]", card);
+    const order = ["U", "I", "R", "P"];
+
+    $('[data-act="calc"]', card).addEventListener("click", () => {
+      const v = {};
+      order.forEach((k) => (v[k] = num(f[k].value)));
+      const given = order.filter((k) => !Number.isNaN(v[k]));
+      if (given.length < 2) return show(out, "Wpisz co najmniej dwie wartości.", true);
+      if (given.some((k) => v[k] <= 0)) return show(out, "Wartości muszą być większe od zera.", true);
+
+      const [a, b] = given;
+      const pair = a + b;
+      let U, I, R, P;
+      switch (pair) {
+        case "UI": U = v.U; I = v.I; R = U / I; P = U * I; break;
+        case "UR": U = v.U; R = v.R; I = U / R; P = U * U / R; break;
+        case "UP": U = v.U; P = v.P; I = P / U; R = U * U / P; break;
+        case "IR": I = v.I; R = v.R; U = I * R; P = I * I * R; break;
+        case "IP": I = v.I; P = v.P; U = P / I; R = P / (I * I); break;
+        case "RP": R = v.R; P = v.P; U = Math.sqrt(P * R); I = Math.sqrt(P / R); break;
+      }
+      const res = { U, I, R, P };
+      order.forEach((k) => { if (!given.slice(0, 2).includes(k)) f[k].value = raw(res[k]); });
+      show(out, rows([
+        ["Napięcie U", fmt(U) + " V"],
+        ["Prąd I", fmt(I) + " A"],
+        ["Rezystancja R", fmt(R) + " Ω"],
+        ["Moc P", fmt(P) + " W"],
+      ]));
+    });
+
+    $('[data-act="clear"]', card).addEventListener("click", () => {
+      order.forEach((k) => (f[k].value = ""));
+      show(out, "");
+    });
+  })();
+
+  /* ============ Kalkulator: moc i prąd ============ */
+  (function power() {
+    const card = $("#calc-power");
+    const f = fields(card);
+    const out = $("[data-out]", card);
+    const label = $("[data-label]", card);
+
+    f.ph.addEventListener("change", () => { f.U.value = f.ph.value === "3" ? "400" : "230"; });
+    f.mode.addEventListener("change", () => {
+      label.textContent = f.mode.value === "P" ? "Prąd I [A]" : "Moc P [W]";
+      f.val.value = "";
+    });
+
+    $('[data-act="calc"]', card).addEventListener("click", () => {
+      const k = f.ph.value === "3" ? Math.sqrt(3) : 1;
+      const U = num(f.U.value), cos = num(f.cos.value), x = num(f.val.value);
+      if (![U, cos, x].every((n) => n > 0)) return show(out, "Uzupełnij wszystkie pola wartościami większymi od zera.", true);
+      if (cos > 1) return show(out, "cos φ nie może być większy niż 1.", true);
+
+      let I, P;
+      if (f.mode.value === "P") { I = x; P = k * U * I * cos; }
+      else { P = x; I = P / (k * U * cos); }
+      const S = k * U * I;
+      const Q = Math.sqrt(Math.max(S * S - P * P, 0));
+      show(out, rows([
+        ["Prąd I", fmt(I) + " A"],
+        ["Moc czynna P", fmt(P) + " W (" + fmt(P / 1000) + " kW)"],
+        ["Moc pozorna S", fmt(S) + " VA"],
+        ["Moc bierna Q", fmt(Q) + " var"],
+      ]));
+    });
+  })();
+
+  /* ============ Kalkulator: spadek napięcia ============ */
+  (function drop() {
+    const card = $("#calc-drop");
+    const f = fields(card);
+    const out = $("[data-out]", card);
+
+    $('[data-act="calc"]', card).addEventListener("click", () => {
+      const three = f.ph.value === "3";
+      const gamma = num(f.mat.value), S = num(f.S.value);
+      const I = num(f.I.value), L = num(f.L.value), cos = num(f.cos.value);
+      if (![I, L, cos].every((n) => n > 0)) return show(out, "Uzupełnij prąd, długość i cos φ.", true);
+      if (cos > 1) return show(out, "cos φ nie może być większy niż 1.", true);
+
+      const k = three ? Math.sqrt(3) : 2;
+      const dU = (k * I * L * cos) / (gamma * S);
+      const Un = three ? 400 : 230;
+      const pct = (dU / Un) * 100;
+      let note = "";
+      if (pct > 5) note = `<div class="warn">Spadek powyżej 5 %. Zwiększ przekrój lub skróć trasę.</div>`;
+      else if (pct > 3) note = `<div class="warn">Spadek powyżej 3 %. Dla oświetlenia to za dużo, rozważ większy przekrój.</div>`;
+      show(out, rows([
+        ["Spadek napięcia ΔU", fmt(dU) + " V"],
+        ["Spadek procentowy", fmt(pct) + " %"],
+        ["Napięcie na końcu", fmt(Un - dU) + " V"],
+      ]) + note);
+    });
+  })();
+
+  /* ============ Kalkulator: dobór zabezpieczenia ============ */
+  (function selectProt() {
+    const card = $("#calc-select");
+    const f = fields(card);
+    const out = $("[data-out]", card);
+
+    const sections = [1.5, 2.5, 4, 6, 10, 16, 25];
+    const iz = {
+      B1_1: [17.5, 24, 32, 41, 57, 76, 101],
+      C_1:  [19.5, 27, 36, 46, 63, 85, 112],
+      B1_3: [15.5, 21, 28, 36, 50, 68, 89],
+      C_3:  [17.5, 24, 32, 41, 57, 76, 101],
+    };
+    const ratings = [6, 10, 13, 16, 20, 25, 32, 40, 50, 63, 80, 100];
+
+    $('[data-act="calc"]', card).addEventListener("click", () => {
+      const three = f.ph.value === "3";
+      const P = num(f.P.value), cos = num(f.cos.value);
+      if (![P, cos].every((n) => n > 0)) return show(out, "Podaj moc i cos φ.", true);
+      if (cos > 1) return show(out, "cos φ nie może być większy niż 1.", true);
+
+      const U = three ? 400 : 230;
+      const Ib = P / ((three ? Math.sqrt(3) : 1) * U * cos);
+      const In = ratings.find((r) => r >= Ib);
+      if (!In) return show(out, `Prąd obliczeniowy ${fmt(Ib)} A przekracza zakres tego kalkulatora. Wymagany indywidualny dobór.`, true);
+
+      const table = iz[f.meth.value + "_" + (three ? 3 : 1)];
+      const idx = table.findIndex((v) => v >= In);
+      const cable = idx >= 0
+        ? `${three ? "5" : "3"}×${String(sections[idx]).replace(".", ",")} mm²`
+        : "powyżej 25 mm², dobór indywidualny";
+      const phases = three ? "3×" : "";
+      show(out, rows([
+        ["Prąd obliczeniowy Ib", fmt(Ib) + " A"],
+        ["Zabezpieczenie In", `${phases}B${In} (min. ${In} A)`],
+        ["Minimalny przekrój Cu", cable],
+      ]) + `<div class="warn">Dla obwodów gniazd w praktyce stosuje się min. 2,5 mm², a dla oświetlenia 1,5 mm². Sprawdź też spadek napięcia.</div>`);
+    });
+  })();
+
+  /* ============ Kalkulator: rezystory ============ */
+  (function resistors() {
+    const card = $("#calc-res");
+    const f = fields(card);
+    const out = $("[data-out]", card);
+
+    $('[data-act="calc"]', card).addEventListener("click", () => {
+      // separatory: przecinek, średnik, spacja (ułamki zapisuj z kropką)
+      const values = f.list.value.split(/[,;\s]+/).map(Number).filter((n) => Number.isFinite(n) && f.list.value.trim() !== "");
+      if (values.length < 2) return show(out, "Podaj co najmniej dwie wartości.", true);
+      if (values.some((n) => n <= 0)) return show(out, "Rezystancje muszą być większe od zera.", true);
+      const Rs = values.reduce((a, b) => a + b, 0);
+      const Rp = 1 / values.reduce((a, b) => a + 1 / b, 0);
+      show(out, rows([
+        ["Liczba rezystorów", String(values.length)],
+        ["Szeregowo Rs", fmt(Rs) + " Ω"],
+        ["Równolegle Rp", fmt(Rp) + " Ω"],
+      ]));
+    });
+  })();
+
+  /* ============ Kalkulator: kod kolorów ============ */
+  (function colorCode() {
+    const card = $("#calc-color");
+    const f = fields(card);
+    const out = $("[data-out]", card);
+    const body = $("[data-body]", card);
+    const d3label = $("[data-d3]", card);
+
+    const digits = [
+      ["czarny", "#111111", 0], ["brązowy", "#7a4b2a", 1], ["czerwony", "#d32f2f", 2], ["pomarańczowy", "#f57c00", 3],
+      ["żółty", "#f2d11b", 4], ["zielony", "#2f9e44", 5], ["niebieski", "#1e64d6", 6], ["fioletowy", "#7b3fb5", 7],
+      ["szary", "#8a8f98", 8], ["biały", "#f5f5f5", 9],
+    ];
+    const mults = digits.map(([n, c, v]) => [n, c, Math.pow(10, v)]).concat([
+      ["złoty", "#c9a227", 0.1], ["srebrny", "#c0c4cc", 0.01],
+    ]);
+    const tols = [
+      ["brązowy", "#7a4b2a", 1], ["czerwony", "#d32f2f", 2], ["zielony", "#2f9e44", 0.5], ["niebieski", "#1e64d6", 0.25],
+      ["fioletowy", "#7b3fb5", 0.1], ["szary", "#8a8f98", 0.05], ["złoty", "#c9a227", 5], ["srebrny", "#c0c4cc", 10],
+    ];
+
+    const opt = (arr, fmtFn, sel) => arr.map((x, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${fmtFn(x)}</option>`).join("");
+    f.d1.innerHTML = opt(digits, (x) => `${x[2]} – ${x[0]}`, 1);
+    f.d2.innerHTML = opt(digits, (x) => `${x[2]} – ${x[0]}`, 0);
+    f.d3.innerHTML = opt(digits, (x) => `${x[2]} – ${x[0]}`, 0);
+    f.mul.innerHTML = opt(mults, (x) => `×${x[2]} – ${x[0]}`, 2);
+    f.tol.innerHTML = opt(tols, (x) => `±${x[2]}% – ${x[0]}`, 6);
+
+    function resText(ohm) {
+      if (ohm >= 1e6) return fmt(ohm / 1e6) + " MΩ";
+      if (ohm >= 1e3) return fmt(ohm / 1e3) + " kΩ";
+      return fmt(ohm) + " Ω";
+    }
+
+    function update() {
+      const five = f.bands.value === "5";
+      d3label.style.display = five ? "" : "none";
+      const d1 = digits[+f.d1.value], d2 = digits[+f.d2.value], d3 = digits[+f.d3.value];
+      const m = mults[+f.mul.value], t = tols[+f.tol.value];
+      const base = five ? d1[2] * 100 + d2[2] * 10 + d3[2] : d1[2] * 10 + d2[2];
+      const ohm = Math.round(base * m[2] * 1e6) / 1e6;
+
+      const bands = five ? [d1, d2, d3, m, t] : [d1, d2, m, t];
+      body.innerHTML = bands
+        .map((b, i) => `<span class="band" style="background:${b[1]};${i === bands.length - 1 ? "margin-left:10px" : ""}"></span>`)
+        .join("");
+
+      show(out, rows([
+        ["Wartość", resText(ohm)],
+        ["Tolerancja", "±" + t[2] + " %"],
+      ]));
+    }
+
+    $$("select", card).forEach((s) => s.addEventListener("change", update));
+    update();
+  })();
+
+  /* ============ Kalkulator: energia i koszt ============ */
+  (function energy() {
+    const card = $("#calc-energy");
+    const f = fields(card);
+    const out = $("[data-out]", card);
+
+    $('[data-act="calc"]', card).addEventListener("click", () => {
+      const P = num(f.P.value), h = num(f.h.value), d = num(f.d.value), c = num(f.c.value);
+      if (![P, h, d].every((n) => n > 0) || !(c >= 0)) return show(out, "Uzupełnij moc, czas pracy, liczbę dni i cenę.", true);
+      if (h > 24) return show(out, "Czas pracy na dobę nie może przekraczać 24 godzin.", true);
+      const perDay = (P / 1000) * h;
+      const total = perDay * d;
+      show(out, rows([
+        ["Zużycie dzienne", fmt(perDay) + " kWh"],
+        ["Zużycie w okresie", fmt(total) + " kWh"],
+        ["Koszt w okresie", fmt(total * c) + " zł"],
+      ]));
+    });
+  })();
+})();
+</script>
+</body>
+</html>
